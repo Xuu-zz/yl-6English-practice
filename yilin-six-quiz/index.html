@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F1E8">
+<meta name="description" content="译林版小学六年级英语闯关练习台：单词听写、语法专项、单元综合、错题本、班级排行榜。">
+<title>译林六上·六下 英语闯关台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233C7A68'/%3E%3Ctext x='32' y='44' font-size='30' font-family='Georgia' fill='%23fff' text-anchor='middle'%3EYL%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<!-- ============ 顶部栏 ============ -->
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="logo">YL</div>
+      <div>
+        <h1>英语闯关台</h1>
+        <div class="sub">译林版 · 六年级</div>
+      </div>
+    </div>
+
+    <nav class="topnav" id="topnav">
+      <button data-nav="home">首页</button>
+      <button data-nav="book">资料包</button>
+      <button data-nav="quiz">刷题</button>
+      <button data-nav="wrong">错题本</button>
+      <button data-nav="class">班级</button>
+    </nav>
+
+    <button class="userchip" id="userChip" data-nav="me" title="账号与同步">
+      <span class="av" id="userAv">游</span>
+      <span class="nm" id="userNm">未登录</span>
+      <span class="go">›</span>
+    </button>
+  </div>
+</header>
+
+<!-- ============ 主视图（由 JS 渲染） ============ -->
+<main class="shell">
+  <div class="view" id="view"></div>
+</main>
+
+<!-- ============ 底部导航（手机 / 平板） ============ -->
+<nav class="tabbar" id="tabbar">
+  <button data-nav="home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+    首页
+  </button>
+  <button data-nav="book">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 3v18"/></svg>
+    资料
+  </button>
+  <button data-nav="quiz">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h14v15H5z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>
+    刷题
+  </button>
+  <button data-nav="wrong">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.8 20h18.4z"/><path d="M12 9v5M12 17.2v.1"/></svg>
+    错题
+  </button>
+  <button data-nav="class">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16 14.6c2.8.2 5 2.3 5 5.4"/></svg>
+    班级
+  </button>
+</nav>
+
+<!-- ============ 虚拟键盘（全局唯一） ============ -->
+<div class="vk" id="vk" aria-hidden="true">
+  <div class="vk-row" data-row="qwertyuiop"></div>
+  <div class="vk-row" data-row="asdfghjkl"></div>
+  <div class="vk-row" data-row="zxcvbnm"></div>
+  <div class="vk-row">
+    <button class="vk-key wide" data-key="shift">Shift</button>
+    <button class="vk-key" data-key="'">'</button>
+    <button class="vk-key space" data-key=" ">空格</button>
+    <button class="vk-key" data-key="back">⌫</button>
+    <button class="vk-key enter" data-key="enter">确定</button>
+  </div>
+</div>
+
+<!-- ============ 通用弹窗 / 提示条 ============ -->
+<div class="modal-mask" id="modalMask">
+  <div class="modal" id="modalBox" role="dialog" aria-modal="true"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- ============ 打印区域（导出 PDF 用，平时隐藏） ============ -->
+<div id="printArea"></div>
+
+<!-- =========================================================
+     脚本加载顺序说明：
+     1. 配置（你只需要改 firebase-config.js）
+     2. 基础工具 / 状态 / 语音 / 键盘 / 变式引擎
+     3. 账号 / 云同步 / 单元数据 / 各练习模块
+     4. 入口 app.js
+     单元题库不在这里写死：由 data/manifest.js 动态加载，
+     新增单元只需在 manifest 里加一行。
+     ========================================================= -->
+<script src="assets/js/firebase-config.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/tts.js"></script>
+<script src="assets/js/keyboard.js"></script>
+<script src="assets/js/variant.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/units.js"></script>
+<!-- 题库清单：单元数据由它动态加载 -->
+<script src="data/manifest.js"></script>
+<script src="assets/js/quiz.js"></script>
+<script src="assets/js/dictation.js"></script>
+<script src="assets/js/speaking.js"></script>
+<script src="assets/js/wrongbook.js"></script>
+<script src="assets/js/classroom.js"></script>
+<script src="assets/js/app.js"></script>
+
+</body>
+</html>

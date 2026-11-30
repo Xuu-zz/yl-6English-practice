@@ -1,0 +1,77 @@
+rules_version = '2';
+
+// =============================================================
+// 译林六年级英语闯关台 · Firestore 安全规则
+// 发布位置：Firebase 控制台 → Firestore Database → 规则 → 粘贴 → 发布
+// 设计原则：
+//   1. 学生只能读写自己的 users/{uid} 及其子集合；
+//   2. 班级信息只对本班教师和本班成员可见；
+//   3. 教师可以读本班成员数据、改自己创建的班级；
+//   4. 邀请码可被登录用户查询（加入班级用），但不能改。
+// =============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function classData(cid) {
+      return get(/databases/$(database)/documents/classes/$(cid)).data;
+    }
+
+    function isClassTeacher(cid) {
+      return signedIn() && classData(cid).teacherUid == request.auth.uid;
+    }
+
+    function isClassMember(cid) {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/classes/$(cid)/members/$(request.auth.uid));
+    }
+
+    // ---------- 个人数据 ----------
+    match /users/{uid} {
+      allow read, write: if isSelf(uid);
+
+      // progress / wrong / recite / sessions
+      match /{sub=**} {
+        allow read, write: if isSelf(uid);
+      }
+    }
+
+    // ---------- 班级 ----------
+    match /classes/{cid} {
+      allow read: if signedIn() && (isClassTeacher(cid) || isClassMember(cid));
+
+      allow create: if signedIn()
+        && request.resource.data.teacherUid == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.inviteCode is string;
+
+      allow update, delete: if isClassTeacher(cid);
+
+      // 成员表：学生写自己那一行，教师可读全班、可改
+      match /members/{uid} {
+        allow read: if signedIn()
+          && (request.auth.uid == uid || isClassTeacher(cid) || isClassMember(cid));
+        allow write: if signedIn()
+          && (request.auth.uid == uid || isClassTeacher(cid));
+      }
+    }
+
+    // ---------- 邀请码 ----------
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.classId is string
+        && request.resource.data.className is string;
+      allow update, delete: if false;
+    }
+  }
+}
